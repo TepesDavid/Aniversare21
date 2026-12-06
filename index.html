@@ -281,6 +281,57 @@
       border-radius: 50%;
       transform: translateY(-50%);
     }
+    .slippers {
+      position: absolute;
+      left: 10%;
+      bottom: 8%;
+      width: 25%;
+      height: 29%;
+      pointer-events: none;
+    }
+    .slippers::before {
+      content: '';
+      position: absolute;
+      inset: 78% -9% -8% 8%;
+      background: radial-gradient(ellipse, #4917274f, transparent 70%);
+    }
+    .slipper {
+      position: absolute;
+      bottom: 3%;
+      width: 43%;
+      height: 93%;
+      border: 1px solid #a36965;
+      border-radius: 48% 49% 42% 42% / 30% 31% 24% 25%;
+      background:
+        radial-gradient(#8f514a45 17%, transparent 31%) 0 0 / 4px 4px,
+        linear-gradient(110deg, #fff2de 8%, #edc3ad 58%, #b87873 100%);
+      box-shadow: inset -3px -4px 3px #a36865aa, 2px 4px 0 #975e5c, 5px 8px 8px #4e193f3d;
+      transform-origin: 50% 95%;
+    }
+    .slipper.left { left: 17%; transform: rotate(-24deg); }
+    .slipper.right { right: 3%; height: 86%; bottom: 1%; transform: rotate(-12deg); }
+    .slipper::before {
+      content: '';
+      position: absolute;
+      inset: 43% 15% 11%;
+      border: 1px solid #aa776e;
+      border-radius: 42% 41% 47% 47%;
+      background:
+        radial-gradient(#fbe2d233 16%, transparent 30%) 1px 1px / 4px 4px,
+        radial-gradient(ellipse at 57% 94%, #ecbba6 6%, #cc9084 53%, #6f3b4a 94%);
+      box-shadow: 0 2px 2px #fff3e0a0, inset 0 3px 4px #703a464b;
+    }
+    .slipper::after {
+      content: '';
+      position: absolute;
+      inset: 1% 0 47%;
+      border-radius: 49% 49% 38% 38% / 53% 54% 37% 37%;
+      background:
+        radial-gradient(#a360532e 18%, transparent 35%) 0 0 / 4px 4px,
+        radial-gradient(#fff8e4a8 17%, transparent 33%) 2px 2px / 4px 4px,
+        radial-gradient(ellipse at 31% 15%, #fff8e6 4%, #f6dbbf 52%, #cb8f80 96%);
+      box-shadow: inset 0 -2px 2px #ac726c66, 0 3px 5px #59203555;
+    }
     .gift-trigger {
       position: absolute;
       inset: 14% 6% 13% 12%;
@@ -588,6 +639,10 @@
               </span>
             </span>
             <span class="tag">Doar pentru tine</span>
+          </div>
+          <div class="slippers" aria-hidden="true">
+            <span class="slipper left"></span>
+            <span class="slipper right"></span>
           </div>
           <button class="gift-trigger" id="gift-trigger" type="button" aria-label="Desfă cadoul" aria-haspopup="dialog"></button>
 
