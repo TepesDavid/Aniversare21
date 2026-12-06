@@ -1,0 +1,693 @@
+<!doctype html>
+<html lang="ro">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6e8df">
+  <title>Un cadou pentru tine</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --paper: #f6e8df;
+      --ink: #321622;
+      --muted: #704751;
+      --wine: #791d3f;
+      --line: #cba7a6;
+      --cream: #fff3e4;
+      --serif: Georgia, 'Times New Roman', serif;
+      --sans: system-ui, sans-serif;
+      --mono: 'Cascadia Mono', Consolas, monospace;
+      --ease-out: cubic-bezier(.23, 1, .32, 1);
+      --ease-in-out: cubic-bezier(.77, 0, .175, 1);
+      font: 16px/1.5 var(--sans);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    body { margin: 0; background: var(--paper); color: var(--ink); }
+    button, a { -webkit-tap-highlight-color: transparent; }
+    button { font: inherit; color: inherit; cursor: pointer; }
+    button:disabled { cursor: default; }
+    :focus-visible { outline: 2px solid currentColor; outline-offset: 6px; }
+    h1, h2, p { margin: 0; }
+    h2[tabindex="-1"]:focus { outline: none; }
+
+    .card {
+      min-height: 100svh;
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+      padding: clamp(18px, 3.8vw, 56px) clamp(22px, 6vw, 96px);
+      background:
+        radial-gradient(ellipse at 74% 44%, #f7cdc9 0%, transparent 48%),
+        radial-gradient(#8b475314 .6px, transparent .8px) 0 0 / 4px 4px,
+        var(--paper);
+    }
+
+    .card-top, .card-bottom {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      color: var(--wine);
+      font-family: var(--serif);
+    }
+
+    .card-top { border-bottom: 1px solid var(--line); padding-bottom: 14px; }
+    .card-top span:first-child { font-style: italic; font-size: 1.15rem; }
+    .card-top .heart { font-size: 1.25rem; line-height: 1; }
+    .card-bottom { border-top: 1px solid var(--line); padding-top: 14px; font-size: .95rem; }
+
+    .scene {
+      width: min(100%, 1200px);
+      margin-inline: auto;
+      display: grid;
+      grid-template-columns: minmax(0, .95fr) minmax(0, 1.05fr);
+      align-items: center;
+      gap: clamp(18px, 3vw, 44px);
+      min-width: 0;
+      padding: clamp(22px, 4vw, 62px) 0;
+    }
+
+    .copy h1, .copy h2 {
+      font: 400 clamp(3.2rem, 7.4vw, 7.25rem)/.93 var(--serif);
+      letter-spacing: -.075em;
+    }
+
+    .copy h1 em, .copy h2 em { display: block; color: var(--wine); font-weight: inherit; }
+    .copy p { color: var(--muted); margin-top: 23px; max-width: 30ch; }
+
+    .action {
+      display: inline-flex;
+      gap: 10px;
+      align-items: center;
+      justify-content: center;
+      min-height: 48px;
+      margin-top: 25px;
+      padding: 10px 20px;
+      border: 1px solid transparent;
+      border-radius: 4px;
+      background: var(--wine);
+      color: var(--cream);
+      font-weight: 650;
+      text-decoration: none;
+      transition: transform 140ms var(--ease-out);
+    }
+
+    .action:active { transform: scale(.97); }
+    .action:focus-visible { outline-color: var(--wine); }
+    @media (hover: hover) and (pointer: fine) {
+      .action:hover { transform: translateY(-2px); }
+    }
+
+    .stage {
+      position: relative;
+      width: min(100%, 550px);
+      aspect-ratio: 1.1;
+      justify-self: center;
+      isolation: isolate;
+    }
+
+    .halo {
+      position: absolute;
+      inset: 3% 6% 6%;
+      border: 1px solid #91435b42;
+      border-radius: 50%;
+      transform: rotate(-17deg);
+      pointer-events: none;
+    }
+
+    .spark {
+      position: absolute;
+      color: var(--wine);
+      font: 400 clamp(1.2rem, 3.5vw, 2.75rem)/1 var(--serif);
+      pointer-events: none;
+    }
+    .spark.one { top: 16%; left: 9%; }
+    .spark.two { top: 21%; right: 7%; font-size: clamp(.85rem, 2vw, 1.5rem); }
+    .spark.three { bottom: 12%; right: 4%; }
+
+    .box {
+      position: absolute;
+      inset: 2% 5% 2%;
+    }
+    .box > span, .lid > span, .bow > span { position: absolute; }
+    .ground {
+      inset: 81% 8% 2%;
+      border-radius: 50%;
+      background: radial-gradient(ellipse, #5c122652, transparent 70%);
+    }
+    .box-side {
+      inset: 43% 5% 14% 73%;
+      clip-path: polygon(0 26%, 100% 0, 100% 74%, 0 100%);
+      background: linear-gradient(110deg, #952a4d, #4a1029);
+    }
+    .box-side::after {
+      content: '';
+      position: absolute;
+      inset: 0 26% 0 42%;
+      background: linear-gradient(90deg, #e993a2, #ac435f);
+    }
+    .box-front {
+      inset: 51% 27% 14% 13%;
+      border-radius: 3px 0 2px 6px;
+      background:
+        repeating-linear-gradient(102deg, #ffdbdf10 0 1px, transparent 1px 6px),
+        linear-gradient(145deg, #a33557, #641637 80%);
+      box-shadow: inset 0 0 0 1px #ffbed048;
+    }
+    .box-front::after {
+      content: '';
+      position: absolute;
+      inset: 0 36% 0 43%;
+      background: linear-gradient(90deg, #bd526c 0%, #ef9daa 15%, #fac4c3 42%, #d9798b 88%, #9f354f);
+    }
+    .box-opening {
+      inset: 37% 5% 44% 13%;
+      clip-path: polygon(27% 0, 100% 0, 73% 100%, 0 100%);
+      background: linear-gradient(150deg, #b85b74, #461027 32%, #3f0b22 70%, #983958 71%);
+    }
+    .lid {
+      inset: 0;
+      transition: transform 480ms var(--ease-out), opacity 380ms var(--ease-out);
+    }
+    .lid-top {
+      inset: 34% 3% 49% 10%;
+      clip-path: polygon(24% 0, 100% 0, 75% 100%, 0 100%);
+      background: linear-gradient(155deg, #c15a77, #a93c5d 58%, #b14c6a);
+    }
+    .lid-top::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      clip-path: polygon(56% 0, 72% 0, 49% 100%, 34.5% 100%);
+      background: linear-gradient(134deg, #f8b4b8, #db738a 38%, #fbbfc0 71%, #d06d85);
+    }
+    .lid-front {
+      inset: 50.8% 24.7% 38.5% 10%;
+      border-radius: 0 0 1px 4px;
+      background:
+        repeating-linear-gradient(102deg, #ffdbdf12 0 1px, transparent 1px 6px),
+        linear-gradient(170deg, #a33457, #781c40);
+      box-shadow: inset 0 1px #ef9ca38c, 0 6px 6px #3e102843;
+    }
+    .lid-front::after {
+      content: '';
+      position: absolute;
+      inset: 0 35.6% 0 42.6%;
+      background: linear-gradient(90deg, #bb526e, #f6acab 17%, #ffd1c8 48%, #db7b8f 89%, #9d3754);
+    }
+    .lid-side {
+      inset: 34% 3% 38.7% 75%;
+      clip-path: polygon(0 61.5%, 100% 0, 100% 39%, 0 100%);
+      background: linear-gradient(120deg, #91304f, #621633);
+    }
+    .bow {
+      top: 15%;
+      left: 28%;
+      width: 49%;
+      height: 33%;
+      filter: drop-shadow(2px 8px 5px #59132548);
+      transform: rotate(-12deg);
+    }
+    .bow-loop {
+      width: 52%;
+      height: 43%;
+      top: 18%;
+      border: clamp(7px, 1.4vw, 17px) solid #d8788a;
+      border-top-color: #fac0c1;
+      border-bottom-color: #ae4c66;
+      background: linear-gradient(135deg, #a44762, #69233f 85%);
+      box-shadow: inset 0 2px 4px #4f173778, 0 -1px 1px #ffe0d2a3;
+    }
+    .bow-loop.left { left: 1%; transform: rotate(27deg); border-radius: 80% 56% 62% 55%; }
+    .bow-loop.right { right: 1%; transform: rotate(-32deg); border-radius: 56% 77% 55% 62%; }
+    .bow-tail {
+      top: 49%;
+      width: 24%;
+      height: 49%;
+      clip-path: polygon(8% 0, 89% 0, 100% 100%, 55% 82%, 9% 100%, 0 48%);
+      background: linear-gradient(90deg, #a84965, #f5a9ae 22%, #fcc5bf 51%, #c05a76 92%);
+    }
+    .bow-tail.left { left: 29%; transform: rotate(31deg); }
+    .bow-tail.right { right: 22%; transform: rotate(-32deg); }
+    .knot {
+      inset: 40% 40% 38% 40%;
+      border-radius: 38% 32% 36% 35%;
+      background: linear-gradient(137deg, #d47489, #ffd1c7 35%, #c96680 79%, #8e3150);
+      box-shadow: 0 3px 5px #5c12366b;
+      transform: rotate(12deg);
+    }
+    .tag {
+      inset: 55% auto auto 53%;
+      padding: 3.5% 3% 3.5% 4.5%;
+      border-radius: 2px;
+      border: 1px solid #dfb4a0;
+      background: #fae7cd;
+      color: #641637;
+      font: italic clamp(.8rem, 2vw, 1.35rem)/1 var(--serif);
+      white-space: nowrap;
+      transform: rotate(11deg);
+      box-shadow: 3px 5px 7px #47102245;
+    }
+    .tag::before {
+      content: '';
+      position: absolute;
+      left: 7%;
+      top: 50%;
+      width: 5px;
+      aspect-ratio: 1;
+      border: 1px solid #ac776c;
+      border-radius: 50%;
+      transform: translateY(-50%);
+    }
+    .gift-trigger {
+      position: absolute;
+      inset: 14% 6% 13% 12%;
+      border: 0;
+      border-radius: 20%;
+      background: transparent;
+      touch-action: none;
+      user-select: none;
+      cursor: grab;
+    }
+    .gift-trigger:active, .stub:active { cursor: grabbing; }
+    .box.is-peeking .lid { transform: translate(-2%, -8%) rotate(-5deg); }
+    .box.is-open .lid { transform: translate(-16%, -25%) rotate(-24deg); opacity: 0; }
+    .box.is-open .tag { opacity: 0; }
+
+    dialog {
+      --dialog-ink: #ffece5;
+      width: min(calc(100% - 32px), 410px);
+      padding: 0;
+      border: 1px solid #824259;
+      border-radius: 12px;
+      background: #331523;
+      color: var(--dialog-ink);
+      box-shadow: 0 16px 70px #40102350;
+    }
+    dialog[open] { animation: window-in 250ms var(--ease-out) both; }
+    dialog::backdrop { background: #290f2570; }
+    dialog[open]::backdrop { animation: fade-in 250ms var(--ease-out) both; }
+    .window-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 7px 9px 7px 17px;
+      background: #451d31;
+      color: #ffd3d8;
+      font: .78rem var(--mono);
+    }
+    .window-bar button {
+      min-width: 44px;
+      min-height: 44px;
+      border: 0;
+      background: transparent;
+      font-size: 1.55rem;
+      line-height: 1;
+    }
+    .window-body { padding: 23px clamp(19px, 5vw, 29px) 27px; }
+    .window-body h2 { font: 400 clamp(1.75rem, 5vw, 2.2rem)/1.08 var(--serif); margin-bottom: 15px; }
+    .window-body .action { width: 100%; margin-top: 20px; color: #391824; background: #f7b7bd; }
+    .window-body .action:focus-visible { outline-color: var(--dialog-ink); }
+    .window-body .action:disabled { opacity: .7; }
+    .install-status { min-height: 1.5em; color: #ffd3d8; font: .82rem/1.5 var(--mono); }
+    .meter { height: 5px; background: #694051; border-radius: 5px; overflow: hidden; }
+    .meter span { display: block; width: 100%; height: 100%; background: #feb6be; transform: scaleX(0); transform-origin: left; }
+    .meter.is-running span { animation: install 850ms linear both; }
+
+    .ticket {
+      position: absolute;
+      z-index: 1;
+      width: 91%;
+      left: 4.5%;
+      top: 8%;
+      min-height: 45%;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) clamp(73px, 23%, 116px);
+      transform: rotate(-7deg);
+      filter: drop-shadow(5px 10px 6px #57233c36);
+    }
+    .ticket.is-rising { animation: ticket-rise 600ms var(--ease-out) both; }
+    .ticket-main, .stub {
+      position: relative;
+      background: #ffefd7;
+      color: #631632;
+      min-width: 0;
+      background-image: repeating-linear-gradient(0deg, #8b48250a 0 1px, transparent 1px 4px);
+    }
+    .ticket-main {
+      display: grid;
+      align-content: center;
+      gap: 7px;
+      border: 1px solid #b57570;
+      border-right: 0;
+      border-radius: 8px 0 0 8px;
+      padding: clamp(12px, 3vw, 27px);
+    }
+    .ticket-kicker, .seat, .stub-label { font: 700 .7rem/1.2 var(--mono); letter-spacing: .1em; text-transform: uppercase; }
+    .ticket-name { font: 400 italic clamp(1.55rem, 4.4vw, 3.3rem)/1 var(--serif); overflow-wrap: anywhere; }
+    .guest { font: italic clamp(.78rem, 1.5vw, 1rem)/1.2 var(--serif); overflow-wrap: anywhere; }
+    .stub {
+      display: grid;
+      place-content: center;
+      gap: 9px;
+      padding: 12px 5px;
+      border: 1px solid #b57570;
+      border-left: 2px dashed #aa6970;
+      border-radius: 0 8px 8px 0;
+      text-align: center;
+      touch-action: none;
+      user-select: none;
+      cursor: grab;
+      transition: transform 240ms var(--ease-out), opacity 240ms var(--ease-out);
+    }
+    .stub::before, .stub::after {
+      content: '';
+      position: absolute;
+      top: -1px;
+      left: -9px;
+      height: 8px;
+      width: 16px;
+      border: 1px solid #b57570;
+      border-top: 0;
+      border-radius: 0 0 12px 12px;
+      background: #f7d8d0;
+    }
+    .stub::after { top: auto; bottom: -1px; transform: rotate(180deg); }
+    .stub-label { letter-spacing: .03em; }
+    .stub-seat { font: 400 clamp(1.65rem, 3.7vw, 2.85rem)/1 var(--serif); }
+    .stub.is-torn { transform: translate(60%, 25%) rotate(16deg); opacity: 0; }
+
+    .cinema {
+      min-height: 100svh;
+      display: grid;
+      place-items: center;
+      isolation: isolate;
+      position: relative;
+      overflow: clip;
+      padding: 32px clamp(22px, 8vw, 115px);
+      background: radial-gradient(ellipse at 50% 45%, #472235, #150d16 68%);
+      color: var(--cream);
+    }
+    .cinema.is-entering { animation: fade-in 420ms var(--ease-out) both; }
+    body.lights-off { background: #150d16; }
+    .curtain {
+      position: absolute;
+      z-index: -1;
+      inset: 0 auto 0 0;
+      width: min(21vw, 260px);
+      background: repeating-linear-gradient(93deg, #2c1021 0%, #742847 11%, #451428 17%, #210d1c 26%);
+      clip-path: polygon(0 0, 100% 0, 76% 34%, 57% 62%, 67% 81%, 89% 100%, 0 100%);
+      opacity: .72;
+    }
+    .curtain.right { left: auto; right: 0; transform: scaleX(-1); }
+    .screen {
+      display: grid;
+      place-content: center;
+      justify-items: center;
+      width: min(100%, 760px);
+      min-height: clamp(290px, 51vw, 421px);
+      padding: clamp(24px, 6vw, 66px);
+      text-align: center;
+      border: 1px solid #e8ad9e;
+      border-radius: 6px;
+      background: radial-gradient(ellipse, #fff4e7, #f2cfbf);
+      color: var(--ink);
+      box-shadow: 0 0 65px #f4a39242, 0 16px 60px #0e050d8c;
+    }
+    .screen h2 {
+      font: italic 400 clamp(2.6rem, 7vw, 5.3rem)/.98 var(--serif);
+      letter-spacing: -.055em;
+      overflow-wrap: anywhere;
+    }
+    .screen .heart { margin-bottom: 14px; color: var(--wine); }
+    .screen p { margin-top: 16px; }
+    .screen .preview-note { margin: 24px auto 0; max-width: 28ch; font: .86rem/1.5 var(--mono); color: var(--muted); }
+
+    @keyframes install { to { transform: scaleX(1); } }
+    @keyframes window-in { from { opacity: 0; transform: scale(.96); } }
+    @keyframes fade-in { from { opacity: 0; } }
+    @keyframes ticket-rise {
+      from { transform: translateY(57%) rotate(-2deg); opacity: 0; }
+      to { transform: translateY(0) rotate(-7deg); opacity: 1; }
+    }
+
+    @media (max-width: 720px) {
+      .scene { grid-template-columns: 1fr; gap: 8px; align-content: center; }
+      .copy h1, .copy h2 { font-size: clamp(2.75rem, 11vw, 5rem); }
+      .copy p { margin-top: 14px; }
+      .copy .action { margin-top: 16px; }
+      .stage { width: min(100%, 370px); }
+      .card-bottom { padding-top: 10px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition-duration: 0s !important; animation-duration: 0s !important; }
+      dialog[open], dialog[open]::backdrop, .ticket.is-rising, .cinema.is-entering {
+        animation: fade-in 160ms linear both !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <article class="card" id="card">
+      <header class="card-top">
+        <span>La mulți ani!</span>
+        <span class="heart" aria-hidden="true">♥</span>
+      </header>
+
+      <div class="scene">
+        <div class="copy" id="gift-copy">
+          <h1>Am ceva <em>pentru tine.</em></h1>
+          <p>Trage de fundă sau apasă pe cadou.</p>
+        </div>
+        <div class="copy" id="ticket-copy" hidden>
+          <h2 tabindex="-1" id="ticket-heading">Filmul e <em>pentru tine.</em></h2>
+          <p>Trage de cotorul biletului sau apasă pe el ca să intri în sală.</p>
+        </div>
+
+        <div class="stage">
+          <span class="halo" aria-hidden="true"></span>
+          <span class="spark one" aria-hidden="true">✦</span>
+          <span class="spark two" aria-hidden="true">✧</span>
+          <span class="spark three" aria-hidden="true">✧</span>
+          <div class="box" id="box" aria-hidden="true">
+            <span class="ground"></span>
+            <span class="box-side"></span>
+            <span class="box-front"></span>
+            <span class="box-opening"></span>
+            <span class="lid" id="lid">
+              <span class="lid-top"></span>
+              <span class="lid-side"></span>
+              <span class="lid-front"></span>
+              <span class="bow">
+                <span class="bow-tail left"></span>
+                <span class="bow-tail right"></span>
+                <span class="bow-loop left"></span>
+                <span class="bow-loop right"></span>
+                <span class="knot"></span>
+              </span>
+            </span>
+            <span class="tag">Doar pentru tine</span>
+          </div>
+          <button class="gift-trigger" id="gift-trigger" type="button" aria-label="Desfă cadoul" aria-haspopup="dialog"></button>
+
+          <div class="ticket" id="ticket" hidden>
+            <div class="ticket-main">
+              <p class="ticket-kicker">Proiecție privată</p>
+              <p class="ticket-name" id="ticket-name"></p>
+              <p class="guest" id="ticket-note"></p>
+            </div>
+            <button class="stub" id="stub" type="button" aria-label="Rupe cotorul biletului, locul A1">
+              <span class="seat">Locul</span>
+              <span class="stub-seat">A1</span>
+              <span class="stub-label">Rupe aici →</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <footer class="card-bottom"><span id="signature"></span></footer>
+    </article>
+
+    <section class="cinema" id="cinema" aria-labelledby="cinema-title" hidden>
+      <span class="curtain" aria-hidden="true"></span>
+      <span class="curtain right" aria-hidden="true"></span>
+      <div class="screen">
+        <span class="heart" aria-hidden="true">♥</span>
+        <h2 id="cinema-title" tabindex="-1"></h2>
+        <p>Te-ai făcut comodă?</p>
+        <a class="action" id="watch" hidden><span aria-hidden="true">▶</span> Începe proiecția</a>
+        <p class="preview-note" id="preview-note" hidden>Mod de probă. Adaugă linkul din Drive în CONFIG.videoUrl ca să apară butonul.</p>
+      </div>
+    </section>
+  </main>
+
+  <dialog id="kiss-window" aria-labelledby="error-title">
+    <div class="window-bar">
+      <span>cadou.exe</span>
+      <button id="close-window" type="button" aria-label="Închide fereastra">×</button>
+    </div>
+    <div class="window-body">
+      <h2 id="error-title">Lipsește un pupic.</h2>
+      <p class="install-status" id="install-status" role="status">Eroare la deschiderea cadoului.</p>
+      <div class="meter" id="meter" aria-hidden="true" hidden><span></span></div>
+      <button class="action" id="install-kiss" type="button" autofocus>Instalează un pupic <span aria-hidden="true">♥</span></button>
+    </div>
+  </dialog>
+
+  <script>
+    // Personalizează cadoul aici. Lipește linkul de distribuire Google Drive între ghilimele.
+    const CONFIG = {
+      videoUrl: "https://drive.google.com/file/d/1IHnYE6OKMh6w3UOt9ryVALBm_UngEgxJ/view?usp=sharing",
+      ticketName: "Pentru iubirea mea",
+      greeting: "La mulți ani, iubirea mea!",
+      ticketNote: "Invitată de programatorul de serviciu",
+      signature: "Cu drag, de la mine"
+    };
+
+    const byId = (id) => document.getElementById(id);
+    const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+    const card = byId("card");
+    const box = byId("box");
+    const gift = byId("gift-trigger");
+    const dialog = byId("kiss-window");
+    const installButton = byId("install-kiss");
+    const closeButton = byId("close-window");
+    const installStatus = byId("install-status");
+    const meter = byId("meter");
+    const ticket = byId("ticket");
+    const stub = byId("stub");
+    const cinema = byId("cinema");
+    let phase = "gift";
+
+    byId("ticket-name").textContent = CONFIG.ticketName;
+    byId("ticket-note").textContent = CONFIG.ticketNote;
+    byId("cinema-title").textContent = CONFIG.greeting;
+    byId("signature").textContent = CONFIG.signature;
+
+    function driveLink(value) {
+      try {
+        const url = new URL(value.trim());
+        return url.protocol === "https:" && url.hostname === "drive.google.com" ? url.href : null;
+      } catch {
+        return null;
+      }
+    }
+
+    function attachPull(button, visual, measure, move, activate) {
+      let drag = null;
+      let ignorePointerClick = false;
+
+      function reset() {
+        drag = null;
+        visual.style.removeProperty("transition");
+        visual.style.removeProperty("transform");
+      }
+
+      button.addEventListener("pointerdown", (event) => {
+        if (!event.isPrimary || event.button !== 0 || drag) return;
+        ignorePointerClick = false;
+        drag = { id: event.pointerId, x: event.clientX, y: event.clientY };
+        button.setPointerCapture(event.pointerId);
+      });
+
+      button.addEventListener("pointermove", (event) => {
+        if (drag?.id !== event.pointerId || reducedMotion.matches) return;
+        const distance = Math.min(72, Math.max(0, measure(event.clientX - drag.x, event.clientY - drag.y)));
+        visual.style.transition = "none";
+        visual.style.transform = move(distance);
+      });
+
+      button.addEventListener("pointerup", (event) => {
+        if (drag?.id !== event.pointerId) return;
+        const dx = event.clientX - drag.x;
+        const dy = event.clientY - drag.y;
+        reset();
+        ignorePointerClick = Math.hypot(dx, dy) > 10;
+        if (measure(dx, dy) >= 28) activate();
+      });
+
+      button.addEventListener("pointercancel", reset);
+      button.addEventListener("lostpointercapture", reset);
+      button.addEventListener("click", (event) => {
+        if (event.detail === 0 || !ignorePointerClick) activate();
+        ignorePointerClick = false;
+      });
+    }
+
+    function openGift() {
+      if (phase !== "gift") return;
+      phase = "error";
+      box.classList.add("is-peeking");
+      dialog.showModal();
+      installButton.focus();
+    }
+
+    function closeError() {
+      if (phase !== "error") return;
+      phase = "gift";
+      box.classList.remove("is-peeking");
+      dialog.close();
+      gift.focus();
+    }
+
+    function showTicket() {
+      phase = "ticket";
+      dialog.close();
+      box.classList.remove("is-peeking");
+      box.classList.add("is-open");
+      gift.hidden = true;
+      byId("gift-copy").hidden = true;
+      byId("ticket-copy").hidden = false;
+      ticket.hidden = false;
+      ticket.classList.add("is-rising");
+      byId("ticket-heading").focus();
+    }
+
+    function enterCinema() {
+      if (phase !== "ticket") return;
+      phase = "entering";
+      stub.classList.add("is-torn");
+
+      window.setTimeout(() => {
+        const watch = byId("watch");
+        const link = driveLink(CONFIG.videoUrl);
+        if (link) {
+          watch.href = link;
+          watch.hidden = false;
+        } else {
+          byId("preview-note").hidden = false;
+        }
+        document.body.classList.add("lights-off");
+        card.hidden = true;
+        cinema.hidden = false;
+        cinema.classList.add("is-entering");
+        byId("cinema-title").focus();
+      }, reducedMotion.matches ? 0 : 240);
+    }
+
+    attachPull(gift, byId("lid"), (dx, dy) => Math.max(Math.abs(dx), Math.abs(dy)),
+      (distance) => `translate(-${distance * .19}px, -${distance * .65}px) rotate(-${distance * .13}deg)`, openGift);
+    attachPull(stub, stub, (dx, dy) => Math.max(dx, Math.abs(dy) * .8),
+      (distance) => `translate(${distance * .7}px, ${distance * .15}px) rotate(${distance * .2}deg)`, enterCinema);
+
+    closeButton.addEventListener("click", closeError);
+    dialog.addEventListener("cancel", (event) => {
+      event.preventDefault();
+      closeError();
+    });
+    installButton.addEventListener("click", () => {
+      if (phase !== "error") return;
+      phase = "installing";
+      installButton.disabled = true;
+      closeButton.disabled = true;
+      installStatus.textContent = "Se instalează un pupic…";
+      meter.hidden = false;
+      meter.classList.add("is-running");
+      window.setTimeout(showTicket, reducedMotion.matches ? 160 : 850);
+    });
+  </script>
+</body>
+</html>
