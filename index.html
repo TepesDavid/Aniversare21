@@ -329,6 +329,50 @@
       filter: drop-shadow(5px 10px 6px #57233c36);
     }
     .ticket.is-rising { animation: ticket-rise 600ms var(--ease-out) both; }
+    .earth-orbit {
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      animation: orbit-depth 6.4s 300ms steps(1, end) both;
+    }
+    .earth {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: clamp(32px, 8.5vw, 58px);
+      aspect-ratio: 1;
+      overflow: hidden;
+      isolation: isolate;
+      border: 1px solid #264a59;
+      border-radius: 50%;
+      background: radial-gradient(circle at 34% 26%, #91d4d7, #4299ae 52%, #204f6d 100%);
+      box-shadow: 1px 5px 8px #2c15264a;
+      offset-path: ellipse(44% 23% at 50% 30%);
+      offset-distance: 75%;
+      offset-rotate: 0deg;
+      animation: earth-orbit 6.4s 300ms linear both, fade-in 230ms 300ms var(--ease-out) both;
+    }
+    .earth::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      background: radial-gradient(circle at 31% 24%, #fff8df55, transparent 39%, #12324b38 71%, #0c2d4d9c);
+    }
+    .land { position: absolute; background: #acd185; }
+    .land.americas {
+      inset: 12% 48% 12% 4%;
+      clip-path: polygon(3% 12%, 30% 0, 62% 6%, 91% 0, 82% 18%, 59% 21%, 42% 34%, 57% 47%, 75% 50%, 96% 59%, 83% 72%, 69% 77%, 64% 91%, 49% 100%, 48% 84%, 38% 72%, 38% 55%, 24% 43%, 12% 35%, 16% 26%);
+    }
+    .land.eurasia {
+      inset: 12% 0 42% 49%;
+      clip-path: polygon(3% 41%, 22% 22%, 18% 7%, 37% 15%, 51% 3%, 81% 9%, 100% 23%, 95% 56%, 74% 58%, 67% 81%, 50% 71%, 40% 97%, 26% 62%, 9% 66%);
+    }
+    .land.africa {
+      inset: 40% 23% 17% 48%;
+      clip-path: polygon(10% 12%, 35% 0, 64% 13%, 77% 33%, 100% 41%, 74% 52%, 60% 83%, 45% 99%, 29% 92%, 23% 68%, 11% 52%, 0 42%);
+    }
     .ticket-main, .stub {
       position: relative;
       background: #ffefd7;
@@ -432,6 +476,14 @@
       from { transform: translateY(57%) rotate(-2deg); opacity: 0; }
       to { transform: translateY(0) rotate(-7deg); opacity: 1; }
     }
+    @keyframes earth-orbit {
+      from { offset-distance: -125%; }
+      to { offset-distance: 75%; }
+    }
+    @keyframes orbit-depth {
+      0%, 37.5%, 87.5%, 100% { z-index: 0; }
+      12.5%, 62.5% { z-index: 2; }
+    }
 
     @media (max-width: 720px) {
       .scene { grid-template-columns: 1fr; gap: 8px; align-content: center; }
@@ -446,6 +498,8 @@
       dialog[open], dialog[open]::backdrop, .ticket.is-rising, .cinema.is-entering {
         animation: fade-in 160ms linear both !important;
       }
+      .earth { animation: fade-in 160ms linear both !important; }
+      .earth-orbit { animation: none; }
     }
   </style>
 </head>
@@ -505,6 +559,13 @@
               <span class="stub-label">Rupe aici →</span>
             </button>
           </div>
+          <div class="earth-orbit" id="earth-orbit" aria-hidden="true" hidden>
+            <div class="earth">
+              <span class="land americas"></span>
+              <span class="land eurasia"></span>
+              <span class="land africa"></span>
+            </div>
+          </div>
         </div>
       </div>
 
@@ -541,9 +602,9 @@
     // Personalizează cadoul aici. Lipește linkul de distribuire Google Drive între ghilimele.
     const CONFIG = {
       videoUrl: "https://drive.google.com/file/d/1IHnYE6OKMh6w3UOt9ryVALBm_UngEgxJ/view?usp=sharing",
-      ticketName: "Pentru iubirea mea",
+      ticketName: "Pentru Anto",
       greeting: "La mulți ani, iubirea mea!",
-      ticketNote: "Invitată de programatorul de serviciu",
+      ticketNote: "Pentru că lumea se învârte în jurul ei.",
       signature: "Cu drag, de la mine"
     };
 
@@ -643,6 +704,7 @@
       byId("ticket-copy").hidden = false;
       ticket.hidden = false;
       ticket.classList.add("is-rising");
+      byId("earth-orbit").hidden = false;
       byId("ticket-heading").focus();
     }
 
